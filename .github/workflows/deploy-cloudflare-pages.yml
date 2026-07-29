@@ -20,7 +20,7 @@ jobs:
           node --check public/sw.js
 
       - name: Deploy with official Cloudflare Wrangler action
-        uses: cloudflare/wrangler-action@v3
+        uses: cloudflare/wrangler-action@v4
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
