@@ -1,0 +1,27 @@
+name: Validate static site
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Check JavaScript syntax
+        run: |
+          node --check public/assets/theme-init.js
+          node --check public/assets/tailwind-config.js
+          node --check public/assets/app.js
+          node --check public/sw.js
+
+      - name: Validate repository structure
+        run: python scripts/validate.py

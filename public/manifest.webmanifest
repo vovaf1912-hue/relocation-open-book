@@ -1,0 +1,17 @@
+{
+  "name": "Relocation Open Book",
+  "short_name": "Open Book",
+  "description": "Открытая база знаний по релокации, ВНЖ и гражданству.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#080C15",
+  "theme_color": "#3D4BD8",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

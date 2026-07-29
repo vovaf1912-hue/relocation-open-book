@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="ru" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta
+    name="description"
+    content="Relocation Open Book — интерактивная открытая база знаний по релокации, ВНЖ и гражданству."
+  />
+  <meta id="themeColorMeta" name="theme-color" content="#F7F8FC" />
+  <script src="./assets/theme-init.js"></script>
+  <title>Relocation Open Book — глобальный каталог релокации</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <meta name="robots" content="index,follow,max-image-preview:large" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="./assets/tailwind-config.js"></script>
+
+  <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+
+  <link rel="stylesheet" href="./assets/site.css" />
+</head>
+
+<body class="min-h-screen font-sans text-ink antialiased">
+  <a
+    href="#catalog"
+    class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-xl focus:bg-ink focus:px-4 focus:py-3 focus:text-white"
+  >
+    Перейти к каталогу
+  </a>
+
+  <!-- Header -->
+  <header class="fixed inset-x-0 top-0 z-50 border-b border-line/80 glass">
+    <div class="mx-auto flex h-[72px] max-w-[1440px] items-center gap-4 px-4 sm:px-6 lg:px-8">
+      <a href="#top" class="group flex shrink-0 items-center gap-3" aria-label="Relocation Open Book">
+        <span class="relative grid h-10 w-10 place-items-center overflow-hidden rounded-xl bg-ink text-white shadow-card">
+          <span class="absolute inset-0 bg-gradient-to-br from-indigo via-indigoDark to-emerald opacity-90"></span>
+          <i data-lucide="book-open" class="relative h-5 w-5"></i>
+        </span>
+        <span class="hidden xl:block">
+          <span class="block font-display text-sm font-extrabold leading-none tracking-[-0.02em]">Relocation Open Book</span>
+          <span class="mt-1 block text-[10px] font-semibold uppercase tracking-[0.18em] text-muted">Global knowledge hub</span>
+        </span>
+      </a>
+
+      <div class="relative mx-auto w-full max-w-2xl">
+        <i
+          data-lucide="search"
+          class="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
+        ></i>
+        <input
+          id="globalSearch"
+          type="search"
+          autocomplete="off"
+          placeholder="Поиск по стране, визе или доходу"
+          class="h-11 w-full rounded-xl border border-line bg-paper/95 pl-11 pr-12 text-sm font-medium outline-none transition placeholder:text-muted/80 hover:border-indigo/30 focus:border-indigo focus:ring-4 focus:ring-indigo/10"
+          aria-label="Поиск по каталогу"
+        />
+        <kbd class="pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 rounded-md border border-line bg-canvas px-2 py-1 text-[10px] font-semibold text-muted sm:block">⌘K</kbd>
+      </div>
+
+      <button
+        id="headerMatcherButton"
+        class="hidden h-11 shrink-0 items-center gap-2 rounded-xl bg-indigo px-4 text-sm font-semibold text-white shadow-card transition hover:-translate-y-0.5 hover:bg-indigoDark md:inline-flex"
+        type="button"
+      >
+        <i data-lucide="sparkles" class="h-4 w-4"></i>
+        Подобрать
+      </button>
+
+      <button
+        id="headerUpdatesButton"
+        class="relative grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-line bg-paper text-muted transition hover:border-indigo/30 hover:text-indigo"
+        type="button"
+        aria-label="Отслеживаемые страны и обновления"
+        title="Обновления"
+      >
+        <i data-lucide="bell" class="h-5 w-5"></i>
+        <span id="headerUpdatesCount" class="notification-badge" data-count="0"></span>
+      </button>
+
+      <button
+        id="themeToggleButton"
+        class="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-line bg-paper text-muted transition hover:border-indigo/30 hover:text-indigo focus:outline-none focus:ring-4 focus:ring-indigo/10"
+        type="button"
+        aria-label="Включить тёмную тему"
+        title="Включить тёмную тему"
+      >
+        <i data-lucide="moon" class="theme-icon-moon h-5 w-5"></i>
+        <i data-lucide="sun" class="theme-icon-sun h-5 w-5"></i>
+      </button>
+
+      <button
+        id="headerCompareButton"
+        class="relative hidden h-11 shrink-0 items-center gap-2 rounded-xl border border-line bg-paper px-4 text-sm font-semibold transition hover:border-indigo/30 hover:text-indigo sm:flex"
+        type="button"
+      >
+        <i data-lucide="git-compare-arrows" class="h-4 w-4"></i>
+        <span class="hidden lg:inline">Сравнение</span>
+        <span
+          id="headerCompareCount"
+          class="grid h-5 min-w-5 place-items-center rounded-full bg-indigoSoft px-1 text-[10px] font-bold text-indigo"
+        >0</span>
+      </button>
+
+      <button
+        id="mobileFilterButton"
+        class="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-line bg-paper lg:hidden"
+        aria-label="Открыть фильтры"
+        type="button"
+      >
+        <i data-lucide="sliders-horizontal" class="h-5 w-5"></i>
+      </button>
+    </div>
+  </header>
+
+  <main id="top" class="pt-[72px]">
+    <!-- Hero -->
+    <section class="relative overflow-hidden border-b border-line">
+      <div class="hero-grid absolute inset-0"></div>
+
+      <div class="relative mx-auto max-w-[1440px] px-4 pb-14 pt-14 sm:px-6 sm:pb-16 sm:pt-20 lg:px-8 lg:pb-20">
+        <div class="grid items-end gap-10 xl:grid-cols-[1fr_410px]">
+          <div class="max-w-5xl">
+            <div class="mb-6 inline-flex items-center gap-2 rounded-full border border-indigo/15 bg-paper/90 px-3 py-2 text-xs font-semibold text-indigo shadow-sm">
+              <span class="relative flex h-2 w-2">
+                <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald opacity-50"></span>
+                <span class="relative inline-flex h-2 w-2 rounded-full bg-emerald"></span>
+              </span>
+              72 страны · открытая beta
+            </div>
+
+            <p class="text-xs font-extrabold uppercase tracking-[0.24em] text-indigo">Relocation without sales pressure</p>
+            <h1 class="mt-5 max-w-5xl font-display text-[clamp(3rem,7vw,7.25rem)] font-extrabold leading-[0.88] tracking-[-0.065em]">
+              Найдите страну,
+              <span class="block bg-gradient-to-r from-indigo via-indigoDark to-emerald bg-clip-text text-transparent">
+                которая подходит
+              </span>
+              <span class="block">вашей жизни.</span>
+            </h1>
+
+            <p class="mt-7 max-w-2xl text-base leading-7 text-muted sm:text-lg sm:leading-8">
+              Сравнивайте реальные требования, бюджет, сроки до гражданства и сложность легализации —
+              без агентов, скрытых оговорок и «идеальных» кейсов.
+            </p>
+
+            <div class="mt-8 flex flex-wrap items-center gap-3">
+              <button
+                id="heroMatcherButton"
+                class="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-indigo px-5 text-sm font-semibold text-white shadow-card transition hover:-translate-y-0.5 hover:bg-indigoDark"
+                type="button"
+              >
+                <i data-lucide="sparkles" class="h-4 w-4"></i>
+                Подобрать под меня
+              </button>
+              <a
+                href="#catalog"
+                class="inline-flex h-12 items-center justify-center gap-2 rounded-xl border border-line bg-paper px-5 text-sm font-semibold transition hover:-translate-y-0.5 hover:border-indigo/30 hover:text-indigo"
+              >
+                Открыть каталог
+                <i data-lucide="arrow-down-right" class="h-4 w-4"></i>
+              </a>
+              <button
+                id="randomCountryButton"
+                class="inline-flex h-12 w-12 items-center justify-center rounded-xl border border-line bg-paper text-muted transition hover:-translate-y-0.5 hover:border-indigo/30 hover:text-indigo"
+                type="button"
+                aria-label="Открыть случайную страну"
+                title="Случайная страна"
+              >
+                <i data-lucide="shuffle" class="h-4 w-4"></i>
+              </button>
+            </div>
+          </div>
+
+          <aside class="rounded-2xl border border-line bg-paper/92 p-5 shadow-card sm:p-6">
+            <div class="flex items-center justify-between gap-4">
+              <div>
+                <p class="text-xs font-bold uppercase tracking-[0.16em] text-muted">Ваш shortlist</p>
+                <p class="mt-1 text-sm font-semibold">Соберите 2–3 страны и сравните</p>
+              </div>
+              <span class="grid h-10 w-10 place-items-center rounded-xl bg-indigoSoft text-indigo">
+                <i data-lucide="layers-3" class="h-5 w-5"></i>
+              </span>
+            </div>
+
+            <div id="heroShortlist" class="mt-6 space-y-3">
+              <div class="rounded-xl border border-dashed border-line bg-canvas px-4 py-5 text-center">
+                <p class="text-sm font-semibold text-muted">Пока ничего не выбрано</p>
+                <p class="mt-1 text-xs leading-5 text-muted">Нажмите «Сравнить» на карточке страны.</p>
+              </div>
+            </div>
+
+            <button
+              id="heroCompareButton"
+              class="mt-5 flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-indigo px-4 text-sm font-semibold text-white transition hover:bg-indigoDark disabled:cursor-not-allowed disabled:opacity-40"
+              type="button"
+              disabled
+            >
+              <i data-lucide="columns-3" class="h-4 w-4"></i>
+              Открыть сравнение
+            </button>
+          </aside>
+        </div>
+
+        <!-- Desktop filters -->
+        <div class="mt-14 hidden rounded-2xl border border-line bg-paper/90 p-5 shadow-card lg:block">
+          <div class="grid gap-6 xl:grid-cols-[0.85fr_1.25fr_1fr_auto] xl:items-end">
+            <fieldset>
+              <legend class="text-xs font-bold uppercase tracking-[0.16em] text-muted">Бюджет в месяц</legend>
+              <div class="mt-3 flex flex-wrap gap-2">
+                <button class="filter-chip budget-filter rounded-xl border border-line bg-paper px-4 py-2.5 text-sm font-semibold" data-value="all" aria-pressed="true">Любой</button>
+                <button class="filter-chip budget-filter rounded-xl border border-line bg-paper px-4 py-2.5 text-sm font-semibold text-muted" data-value="1000" aria-pressed="false">до $1k</button>
+                <button class="filter-chip budget-filter rounded-xl border border-line bg-paper px-4 py-2.5 text-sm font-semibold text-muted" data-value="2500" aria-pressed="false">$1k–2.5k</button>
+                <button class="filter-chip budget-filter rounded-xl border border-line bg-paper px-4 py-2.5 text-sm font-semibold text-muted" data-value="5000" aria-pressed="false">$2.5k+</button>
+              </div>
+            </fieldset>
+
+            <fieldset>
+              <legend class="text-xs font-bold uppercase tracking-[0.16em] text-muted">Источник дохода</legend>
+              <div class="mt-3 flex flex-wrap gap-2">
+                <button class="filter-chip income-filter rounded-xl border border-line bg-paper px-4 py-2.5 text-sm font-semibold" data-value="all" aria-pressed="true">Любой</button>
+                <button class="filter-chip income-filter rounded-xl border border-line bg-paper px-4 py-2.5 text-sm font-semibold text-muted" data-value="remote" aria-pressed="false">Удалёнка</button>
+                <button class="filter-chip income-filter rounded-xl border border-line bg-paper px-4 py-2.5 text-sm font-semibold text-muted" data-value="rentista" aria-pressed="false">Рента</button>
+                <button class="filter-chip income-filter rounded-xl border border-line bg-paper px-4 py-2.5 text-sm font-semibold text-muted" data-value="investor" aria-pressed="false">Инвестор</button>
+                <button class="filter-chip income-filter rounded-xl border border-line bg-paper px-4 py-2.5 text-sm font-semibold text-muted" data-value="marriage" aria-pressed="false">Брак</button>
+              </div>
+            </fieldset>
+
+            <fieldset>
+              <legend class="text-xs font-bold uppercase tracking-[0.16em] text-muted">Реальный путь до паспорта</legend>
+              <div class="mt-3 flex flex-wrap gap-2">
+                <button class="filter-chip citizenship-filter rounded-xl border border-line bg-paper px-4 py-2.5 text-sm font-semibold" data-value="all" aria-pressed="true">Любой срок</button>
+                <button class="filter-chip citizenship-filter rounded-xl border border-line bg-paper px-4 py-2.5 text-sm font-semibold text-muted" data-value="fast" aria-pressed="false">&lt; 5 лет реально</button>
+                <button class="filter-chip citizenship-filter rounded-xl border border-line bg-paper px-4 py-2.5 text-sm font-semibold text-muted" data-value="medium" aria-pressed="false">5–8 лет реально</button>
+                <button class="filter-chip citizenship-filter rounded-xl border border-line bg-paper px-4 py-2.5 text-sm font-semibold text-muted" data-value="long" aria-pressed="false">9+ лет реально</button>
+              </div>
+            </fieldset>
+
+            <button
+              id="resetFiltersDesktop"
+              class="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-line bg-canvas px-4 text-sm font-semibold text-muted transition hover:border-indigo/30 hover:text-indigo"
+              type="button"
+            >
+              <i data-lucide="rotate-ccw" class="h-4 w-4"></i>
+              Сбросить
+            </button>
+          </div>
+        </div>
+
+        <!-- Mobile filter summary -->
+        <div class="mt-8 flex items-center justify-between gap-3 lg:hidden">
+          <button
+            id="mobileFilterSummaryButton"
+            class="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-xl border border-line bg-paper text-sm font-semibold shadow-sm"
+            type="button"
+          >
+            <i data-lucide="sliders-horizontal" class="h-4 w-4"></i>
+            Фильтры
+            <span id="activeFilterCount" class="grid h-5 min-w-5 place-items-center rounded-full bg-indigoSoft px-1 text-[10px] font-bold text-indigo">0</span>
+          </button>
+
+          <button
+            id="mobileSortButton"
+            class="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-line bg-paper px-4 text-sm font-semibold shadow-sm"
+            type="button"
+          >
+            <i data-lucide="arrow-up-down" class="h-4 w-4"></i>
+            <span id="mobileSortLabel">Рекомендованные</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Catalog -->
+    <section id="catalog" class="py-16 sm:py-20">
+      <div class="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+          <div>
+            <p class="text-xs font-extrabold uppercase tracking-[0.22em] text-indigo">Country catalog</p>
+            <h2 class="mt-3 font-display text-4xl font-extrabold tracking-[-0.045em] sm:text-5xl">
+              Страны под ваши вводные
+            </h2>
+            <p class="mt-4 max-w-2xl text-sm leading-7 text-muted">
+              Базовые цены и правила въезда собраны в едином каталоге; визовые карты загружаются из соответствующих статей Wikipedia. Перед подачей проверяйте официальные требования.
+            </p>
+          </div>
+
+          <div class="hidden items-center gap-3 lg:flex">
+            <span id="resultsCount" class="text-sm font-semibold text-muted">72 страны</span>
+            <select
+              id="desktopSort"
+              class="h-11 rounded-xl border border-line bg-paper px-4 text-sm font-semibold outline-none transition focus:border-indigo focus:ring-4 focus:ring-indigo/10"
+              aria-label="Сортировка каталога"
+            >
+              <option value="featured">Рекомендованные</option>
+              <option value="budgetAsc">Сначала дешевле</option>
+              <option value="citizenshipAsc">Быстрее реальный путь</option>
+              <option value="difficultyAsc">Проще ВНЖ</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="mt-7 flex flex-col gap-3 rounded-2xl border border-line bg-paper p-4 shadow-card sm:flex-row sm:items-center sm:justify-between">
+          <div class="flex items-start gap-3">
+            <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-indigoSoft text-indigo">
+              <i data-lucide="database" class="h-5 w-5"></i>
+            </span>
+            <div>
+              <p class="text-sm font-bold">72 страны и базовые расходы</p>
+              <p class="mt-1 text-xs leading-5 text-muted">Для первичного сравнения доступны правила въезда для граждан РФ, стоимость жизни без аренды и минимальная аренда.</p>
+            </div>
+          </div>
+        </div>
+
+        <div id="activeFiltersBar" class="mt-7 hidden flex-wrap items-center gap-2"></div>
+
+        <div id="countryGrid" class="mt-9 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+          <!-- Cards rendered by JS -->
+        </div>
+
+        <div id="emptyState" class="mt-9 hidden rounded-2xl border border-dashed border-line bg-paper px-6 py-16 text-center">
+          <span class="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-indigoSoft text-indigo">
+            <i data-lucide="search-x" class="h-6 w-6"></i>
+          </span>
+          <h3 class="mt-5 font-display text-2xl font-bold">Ничего не найдено</h3>
+          <p class="mx-auto mt-3 max-w-md text-sm leading-6 text-muted">
+            Попробуйте изменить бюджет, убрать один из фильтров или поискать по названию страны.
+          </p>
+          <button
+            id="emptyResetButton"
+            class="mt-6 inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-ink px-5 text-sm font-semibold text-white"
+            type="button"
+          >
+            <i data-lucide="rotate-ccw" class="h-4 w-4"></i>
+            Сбросить фильтры
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Trust / Product section -->
+    <section class="border-y border-line bg-paper py-16 sm:py-20">
+      <div class="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">
+        <div class="grid gap-5 lg:grid-cols-3">
+          <article class="fade-up rounded-2xl border border-line bg-canvas p-6">
+            <span class="grid h-11 w-11 place-items-center rounded-xl bg-indigoSoft text-indigo">
+              <i data-lucide="badge-check" class="h-5 w-5"></i>
+            </span>
+            <h3 class="mt-6 font-display text-xl font-bold">Закон отдельно от практики</h3>
+            <p class="mt-3 text-sm leading-6 text-muted">
+              Каталог разделяет официальные требования, реальные административные сроки и личный бюджет.
+            </p>
+          </article>
+
+          <article class="fade-up rounded-2xl border border-line bg-canvas p-6">
+            <span class="grid h-11 w-11 place-items-center rounded-xl bg-emeraldSoft text-emerald">
+              <i data-lucide="scale" class="h-5 w-5"></i>
+            </span>
+            <h3 class="mt-6 font-display text-xl font-bold">Сравнение без маркетинга</h3>
+            <p class="mt-3 text-sm leading-6 text-muted">
+              Доход, налоги, сроки и сложность видны рядом — без рейтинга «лучшей страны для всех».
+            </p>
+          </article>
+
+          <article class="fade-up rounded-2xl border border-line bg-canvas p-6">
+            <span class="grid h-11 w-11 place-items-center rounded-xl bg-amberSoft text-amber">
+              <i data-lucide="triangle-alert" class="h-5 w-5"></i>
+            </span>
+            <h3 class="mt-6 font-display text-xl font-bold">Риски показаны сразу</h3>
+            <p class="mt-3 text-sm leading-6 text-muted">
+              Ограничения по физическому присутствию, налогам и гражданству не спрятаны внизу страницы.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Newsletter-style CTA -->
+    <section class="py-16 sm:py-20">
+      <div class="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">
+        <div class="editorial-cta overflow-hidden rounded-[28px] shadow-card">
+          <div class="relative grid gap-8 px-6 py-10 sm:px-10 sm:py-12 lg:grid-cols-[1fr_auto] lg:items-center lg:px-14">
+            <div class="absolute -right-20 -top-28 h-72 w-72 rounded-full bg-indigo opacity-30 blur-3xl"></div>
+            <div class="absolute -bottom-32 left-1/3 h-64 w-64 rounded-full bg-emerald opacity-20 blur-3xl"></div>
+
+            <div class="relative max-w-3xl">
+              <p class="cta-eyebrow">Честные данные без продаж</p>
+              <h2 class="cta-title">
+                Сначала сравните жизнь. Потом — документы.
+              </h2>
+              <p class="cta-copy">
+                Сравнивайте не рекламные обещания, а полный маршрут: первый засчитываемый статус, фактическое проживание, очередь, решение и выпуск документов.
+              </p>
+            </div>
+
+            <a
+              href="#catalog"
+              class="cta-button relative inline-flex h-12 items-center justify-center gap-2 rounded-xl px-5 text-sm font-semibold transition hover:-translate-y-0.5"
+            >
+              Вернуться к каталогу
+              <i data-lucide="arrow-up-right" class="h-4 w-4"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-line bg-paper">
+    <div class="mx-auto flex max-w-[1440px] flex-col gap-5 px-4 py-8 text-xs text-muted sm:px-6 md:flex-row md:items-center md:justify-between lg:px-8">
+      <div>
+        <p class="font-display text-sm font-bold text-ink">Relocation Open Book</p>
+        <p class="mt-1">UI-прототип открытой базы знаний. Диапазоны учитывают весь практический путь и уровень уверенности оценки.</p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
+        <a href="#top" class="hover:text-ink">Наверх</a>
+        <a href="#catalog" class="hover:text-ink">Каталог</a>
+        <span>© <span id="currentYear"></span></span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Mobile filter drawer -->
+  <div id="mobileFilterOverlay" class="soft-overlay fixed inset-0 z-[70] hidden backdrop-blur-sm"></div>
+
+  <aside
+    id="mobileFilterDrawer"
+    class="fixed inset-y-0 right-0 z-[80] hidden w-[min(92vw,420px)] overflow-y-auto border-l border-line bg-paper p-5 shadow-2xl"
+    aria-label="Фильтры"
+  >
+    <div class="flex items-center justify-between">
+      <div>
+        <p class="text-xs font-bold uppercase tracking-[0.16em] text-muted">Фильтры каталога</p>
+        <h2 class="mt-1 font-display text-2xl font-bold">Подберите страну</h2>
+      </div>
+
+      <button
+        id="closeMobileFilter"
+        class="grid h-10 w-10 place-items-center rounded-xl border border-line"
+        aria-label="Закрыть фильтры"
+        type="button"
+      >
+        <i data-lucide="x" class="h-5 w-5"></i>
+      </button>
+    </div>
+
+    <div class="mt-8 space-y-8">
+      <fieldset>
+        <legend class="text-xs font-bold uppercase tracking-[0.16em] text-muted">Бюджет в месяц</legend>
+        <div class="mt-3 grid grid-cols-2 gap-2">
+          <button class="filter-chip budget-filter rounded-xl border border-line bg-paper px-4 py-3 text-sm font-semibold" data-value="all" aria-pressed="true">Любой</button>
+          <button class="filter-chip budget-filter rounded-xl border border-line bg-paper px-4 py-3 text-sm font-semibold text-muted" data-value="1000" aria-pressed="false">до $1k</button>
+          <button class="filter-chip budget-filter rounded-xl border border-line bg-paper px-4 py-3 text-sm font-semibold text-muted" data-value="2500" aria-pressed="false">$1k–2.5k</button>
+          <button class="filter-chip budget-filter rounded-xl border border-line bg-paper px-4 py-3 text-sm font-semibold text-muted" data-value="5000" aria-pressed="false">$2.5k+</button>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend class="text-xs font-bold uppercase tracking-[0.16em] text-muted">Источник дохода</legend>
+        <div class="mt-3 grid grid-cols-2 gap-2">
+          <button class="filter-chip income-filter rounded-xl border border-line bg-paper px-4 py-3 text-sm font-semibold" data-value="all" aria-pressed="true">Любой</button>
+          <button class="filter-chip income-filter rounded-xl border border-line bg-paper px-4 py-3 text-sm font-semibold text-muted" data-value="remote" aria-pressed="false">Удалёнка</button>
+          <button class="filter-chip income-filter rounded-xl border border-line bg-paper px-4 py-3 text-sm font-semibold text-muted" data-value="rentista" aria-pressed="false">Рента</button>
+          <button class="filter-chip income-filter rounded-xl border border-line bg-paper px-4 py-3 text-sm font-semibold text-muted" data-value="investor" aria-pressed="false">Инвестор</button>
+          <button class="filter-chip income-filter col-span-2 rounded-xl border border-line bg-paper px-4 py-3 text-sm font-semibold text-muted" data-value="marriage" aria-pressed="false">Брак</button>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend class="text-xs font-bold uppercase tracking-[0.16em] text-muted">Реальный путь до паспорта</legend>
+        <div class="mt-3 grid grid-cols-2 gap-2">
+          <button class="filter-chip citizenship-filter rounded-xl border border-line bg-paper px-4 py-3 text-sm font-semibold" data-value="all" aria-pressed="true">Любой</button>
+          <button class="filter-chip citizenship-filter rounded-xl border border-line bg-paper px-4 py-3 text-sm font-semibold text-muted" data-value="fast" aria-pressed="false">&lt; 5 лет реально</button>
+          <button class="filter-chip citizenship-filter rounded-xl border border-line bg-paper px-4 py-3 text-sm font-semibold text-muted" data-value="medium" aria-pressed="false">5–8 лет реально</button>
+          <button class="filter-chip citizenship-filter rounded-xl border border-line bg-paper px-4 py-3 text-sm font-semibold text-muted" data-value="long" aria-pressed="false">9+ лет реально</button>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend class="text-xs font-bold uppercase tracking-[0.16em] text-muted">Сортировка</legend>
+        <select
+          id="mobileSortSelect"
+          class="mt-3 h-12 w-full rounded-xl border border-line bg-paper px-4 text-sm font-semibold outline-none focus:border-indigo focus:ring-4 focus:ring-indigo/10"
+        >
+          <option value="featured">Рекомендованные</option>
+          <option value="budgetAsc">Сначала дешевле</option>
+          <option value="citizenshipAsc">Быстрее реальный путь</option>
+          <option value="difficultyAsc">Проще ВНЖ</option>
+        </select>
+      </fieldset>
+    </div>
+
+    <div class="sticky bottom-0 mt-10 border-t border-line bg-paper pb-[max(0px,env(safe-area-inset-bottom))] pt-4">
+      <div class="grid grid-cols-2 gap-3">
+        <button
+          id="resetFiltersMobile"
+          class="h-12 rounded-xl border border-line text-sm font-semibold text-muted"
+          type="button"
+        >
+          Сбросить
+        </button>
+        <button
+          id="applyMobileFilters"
+          class="h-12 rounded-xl bg-ink text-sm font-semibold text-white"
+          type="button"
+        >
+          Показать страны
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Compare drawer -->
+  <div
+    id="compareDrawer"
+    class="fixed inset-x-0 bottom-0 z-[60] hidden border-t border-line bg-paper shadow-drawer"
+    aria-live="polite"
+  >
+    <div class="mx-auto flex max-w-[1440px] flex-col gap-4 px-4 py-4 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8">
+      <div class="flex min-w-0 items-center gap-3">
+        <span class="hidden h-10 w-10 shrink-0 place-items-center rounded-xl bg-indigoSoft text-indigo sm:grid">
+          <i data-lucide="git-compare-arrows" class="h-5 w-5"></i>
+        </span>
+
+        <div class="min-w-0">
+          <p class="text-xs font-bold uppercase tracking-[0.14em] text-muted">Выбрано для сравнения</p>
+          <div id="compareDrawerItems" class="mt-2 flex min-w-0 flex-wrap gap-2"></div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3 sm:flex">
+        <button
+          id="clearCompareButton"
+          class="h-11 rounded-xl border border-line px-4 text-sm font-semibold text-muted transition hover:text-ink"
+          type="button"
+        >
+          Очистить
+        </button>
+        <button
+          id="openCompareModalButton"
+          class="h-11 rounded-xl bg-indigo px-5 text-sm font-semibold text-white transition hover:bg-indigoDark disabled:cursor-not-allowed disabled:opacity-40"
+          type="button"
+          disabled
+        >
+          Сравнить
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Compare modal -->
+  <div id="compareModal" class="fixed inset-0 z-[90] hidden items-end justify-center p-0 sm:items-center sm:p-6" role="dialog" aria-modal="true" aria-labelledby="compareModalTitle">
+    <div id="compareModalBackdrop" class="modal-backdrop absolute inset-0"></div>
+
+    <div class="relative max-h-[92vh] w-full max-w-6xl overflow-hidden rounded-t-[24px] bg-paper shadow-2xl sm:rounded-[24px]">
+      <div class="flex items-center justify-between border-b border-line px-5 py-4 sm:px-7">
+        <div>
+          <p class="text-xs font-bold uppercase tracking-[0.16em] text-muted">Country comparison</p>
+          <h2 id="compareModalTitle" class="mt-1 font-display text-2xl font-bold">Сравнение стран</h2>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button id="shareCompareButton" class="grid h-10 w-10 place-items-center rounded-xl border border-line text-muted transition hover:border-indigo/30 hover:text-indigo" type="button" aria-label="Поделиться сравнением">
+            <i data-lucide="share-2" class="h-4 w-4"></i>
+          </button>
+        <button
+          id="closeCompareModal"
+          class="grid h-10 w-10 place-items-center rounded-xl border border-line"
+          aria-label="Закрыть сравнение"
+          type="button"
+        >
+          <i data-lucide="x" class="h-5 w-5"></i>
+        </button>
+        </div>
+      </div>
+
+      <div class="max-h-[calc(92vh-78px)] overflow-auto p-5 sm:p-7">
+        <div id="compareTableWrap"></div>
+
+        <div class="mt-5 rounded-xl border border-amber/20 bg-amberSoft p-4">
+          <div class="flex gap-3">
+            <i data-lucide="triangle-alert" class="mt-0.5 h-4 w-4 shrink-0 text-amber"></i>
+            <p class="text-xs leading-5 text-amber">
+              Диапазоны показывают полный практический путь, но не являются гарантией решения. Проверяйте дату обновления, уровень уверенности и первичные источники каждой страны.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+
+  <!-- Personal country matcher -->
+  <div id="matcherModal" class="fixed inset-0 z-[105] hidden items-end justify-center p-0 sm:items-center sm:p-6" role="dialog" aria-modal="true" aria-labelledby="matcherTitle">
+    <div id="matcherBackdrop" class="modal-backdrop absolute inset-0"></div>
+    <section class="relative flex max-h-[94vh] w-full max-w-4xl flex-col overflow-hidden rounded-t-[26px] border border-line bg-paper shadow-modal sm:rounded-[26px]">
+      <header class="flex items-center justify-between border-b border-line px-5 py-4 sm:px-7">
+        <div>
+          <p class="profile-kicker">Персональный подбор</p>
+          <h2 id="matcherTitle" class="mt-1 font-display text-2xl font-extrabold tracking-[-0.035em]">Какая страна подойдёт именно вам</h2>
+        </div>
+        <button id="closeMatcherButton" class="grid h-10 w-10 place-items-center rounded-xl border border-line bg-paper" type="button" aria-label="Закрыть подбор">
+          <i data-lucide="x" class="h-5 w-5"></i>
+        </button>
+      </header>
+      <div class="border-b border-line px-5 py-3 sm:px-7">
+        <div class="flex items-center justify-between text-xs font-semibold text-muted">
+          <span id="matcherStepLabel">Шаг 1 из 6</span>
+          <span id="matcherProgressLabel">17%</span>
+        </div>
+        <div class="progress-track mt-2"><div id="matcherProgressBar" class="progress-fill w-[17%]"></div></div>
+      </div>
+      <div id="matcherContent" class="min-h-0 flex-1 overflow-y-auto px-5 py-6 sm:px-7 sm:py-8"></div>
+      <footer id="matcherFooter" class="flex items-center justify-between gap-3 border-t border-line bg-paper px-5 py-4 sm:px-7">
+        <button id="matcherBackButton" class="h-11 rounded-xl border border-line px-4 text-sm font-semibold text-muted disabled:opacity-35" type="button">Назад</button>
+        <button id="matcherNextButton" class="h-11 rounded-xl bg-indigo px-5 text-sm font-semibold text-white transition hover:bg-indigoDark" type="button">Дальше</button>
+      </footer>
+    </section>
+  </div>
+
+  <!-- Structured applicant case -->
+  <div id="caseModal" class="fixed inset-0 z-[110] hidden items-end justify-center p-0 sm:items-center sm:p-6" role="dialog" aria-modal="true" aria-labelledby="caseModalTitle">
+    <div id="caseBackdrop" class="modal-backdrop absolute inset-0"></div>
+    <section class="relative max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-t-[26px] border border-line bg-paper p-5 shadow-modal sm:rounded-[26px] sm:p-7">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <p class="profile-kicker">Структурированный кейс</p>
+          <h2 id="caseModalTitle" class="mt-2 font-display text-2xl font-extrabold">Добавить свой опыт</h2>
+          <p class="mt-2 text-sm leading-6 text-muted">Запись сохраняется локально в браузере и помечается как самоотчёт, пока не пройдёт внешнюю проверку.</p>
+        </div>
+        <button id="closeCaseButton" class="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-line" type="button" aria-label="Закрыть форму">
+          <i data-lucide="x" class="h-5 w-5"></i>
+        </button>
+      </div>
+
+      <form id="caseForm" class="mt-7 grid gap-4 sm:grid-cols-2">
+        <label class="block">
+          <span class="text-xs font-bold text-muted">Маршрут</span>
+          <select id="caseRoute" class="suite-select mt-2" required>
+            <option value="Работа">Работа</option>
+            <option value="Удалённая работа">Удалённая работа</option>
+            <option value="Бизнес">Бизнес</option>
+            <option value="Семья">Семья</option>
+            <option value="Учёба">Учёба</option>
+            <option value="Инвестиции">Инвестиции</option>
+            <option value="Другое">Другое</option>
+          </select>
+        </label>
+        <label class="block">
+          <span class="text-xs font-bold text-muted">Гражданство заявителя</span>
+          <input id="caseNationality" class="suite-input mt-2" value="Россия" required />
+        </label>
+        <label class="block">
+          <span class="text-xs font-bold text-muted">Город / офис</span>
+          <input id="caseOffice" class="suite-input mt-2" placeholder="Например, столица или онлайн" required />
+        </label>
+        <label class="block">
+          <span class="text-xs font-bold text-muted">Итог</span>
+          <select id="caseOutcome" class="suite-select mt-2">
+            <option value="Получено">Статус получен</option>
+            <option value="Ожидание">Дело в ожидании</option>
+            <option value="Дополнительные документы">Запросили документы</option>
+            <option value="Отказ">Отказ</option>
+          </select>
+        </label>
+        <label class="block">
+          <span class="text-xs font-bold text-muted">Срок до первого статуса, месяцев</span>
+          <input id="caseStatusMonths" class="suite-input mt-2" type="number" min="0" max="240" value="6" />
+        </label>
+        <label class="block">
+          <span class="text-xs font-bold text-muted">Общий срок процесса, месяцев</span>
+          <input id="caseTotalMonths" class="suite-input mt-2" type="number" min="0" max="360" value="12" />
+        </label>
+        <label class="block sm:col-span-2">
+          <span class="text-xs font-bold text-muted">Главная задержка или причина отказа</span>
+          <select id="caseBlocker" class="suite-select mt-2">
+            <option value="Нет">Существенной проблемы не было</option>
+            <option value="Очередь ведомства">Очередь ведомства</option>
+            <option value="Доход">Подтверждение дохода</option>
+            <option value="Документы">Документы / апостиль / перевод</option>
+            <option value="Отсутствия">Слишком долгие выезды</option>
+            <option value="Интеграция">Язык / интеграция</option>
+            <option value="Безопасность">Дополнительная проверка безопасности</option>
+            <option value="Другое">Другое</option>
+          </select>
+        </label>
+        <label class="block sm:col-span-2">
+          <span class="text-xs font-bold text-muted">Короткое описание</span>
+          <textarea id="caseNote" class="suite-textarea mt-2" placeholder="Что произошло, сколько ждали и какие документы запросили"></textarea>
+        </label>
+        <label class="flex items-start gap-3 rounded-xl border border-line bg-canvas p-4 sm:col-span-2">
+          <input id="caseHasProof" class="mt-1 h-4 w-4 accent-indigo" type="checkbox" />
+          <span class="text-xs leading-5 text-muted">У меня есть подтверждение дат или решения. На сайте запись всё равно останется самоотчётом до внешней модерации.</span>
+        </label>
+        <button class="h-12 rounded-xl bg-indigo text-sm font-semibold text-white sm:col-span-2" type="submit">Сохранить кейс</button>
+      </form>
+    </section>
+  </div>
+
+
+  <!-- Followed countries and update preferences -->
+  <div id="updatesModal" class="fixed inset-0 z-[108] hidden items-end justify-center p-0 sm:items-center sm:p-6" role="dialog" aria-modal="true" aria-labelledby="updatesModalTitle">
+    <div id="updatesBackdrop" class="modal-backdrop absolute inset-0"></div>
+    <section class="relative flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-t-[26px] border border-line bg-paper shadow-modal sm:rounded-[26px]">
+      <header class="flex items-start justify-between gap-4 border-b border-line px-5 py-5 sm:px-7">
+        <div>
+          <p class="profile-kicker">Личный центр изменений</p>
+          <h2 id="updatesModalTitle" class="mt-2 font-display text-2xl font-extrabold">Отслеживаемые страны</h2>
+          <p class="mt-2 text-sm leading-6 text-muted">Сайт сравнивает текущую версию базы с той, которую вы видели раньше. Серверные push-уведомления пока не используются.</p>
+        </div>
+        <button id="closeUpdatesButton" class="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-line" type="button" aria-label="Закрыть обновления">
+          <i data-lucide="x" class="h-5 w-5"></i>
+        </button>
+      </header>
+      <div id="updatesModalContent" class="min-h-0 flex-1 overflow-y-auto p-5 sm:p-7"></div>
+    </section>
+  </div>
+
+  <!-- Report incorrect or stale data -->
+  <div id="reportModal" class="fixed inset-0 z-[112] hidden items-end justify-center p-0 sm:items-center sm:p-6" role="dialog" aria-modal="true" aria-labelledby="reportModalTitle">
+    <div id="reportBackdrop" class="modal-backdrop absolute inset-0"></div>
+    <section class="relative max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-t-[26px] border border-line bg-paper p-5 shadow-modal sm:rounded-[26px] sm:p-7">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <p class="profile-kicker">Исправление базы</p>
+          <h2 id="reportModalTitle" class="mt-2 font-display text-2xl font-extrabold">Сообщить об ошибке</h2>
+          <p class="mt-2 text-sm leading-6 text-muted">Отчёт сохраняется локально. Форма уже подготовлена для будущего подключения к серверной модерации.</p>
+        </div>
+        <button id="closeReportButton" class="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-line" type="button" aria-label="Закрыть форму">
+          <i data-lucide="x" class="h-5 w-5"></i>
+        </button>
+      </div>
+
+      <form id="reportForm" class="mt-7 space-y-4">
+        <label class="block">
+          <span class="text-xs font-bold text-muted">Страна</span>
+          <input id="reportCountry" class="suite-input mt-2" readonly />
+        </label>
+        <label class="block">
+          <span class="text-xs font-bold text-muted">Какой факт нужно проверить</span>
+          <select id="reportFact" class="suite-select mt-2">
+            <option value="general">Общая информация</option>
+            <option value="budget">Бюджет</option>
+            <option value="setup">Первый статус</option>
+            <option value="legal">Минимум закона</option>
+            <option value="processing">Срок рассмотрения</option>
+            <option value="total">Реальный итог</option>
+            <option value="russian">Практика для граждан РФ</option>
+            <option value="visaMap">Визовая карта</option>
+            <option value="tax">Налоги</option>
+          </select>
+        </label>
+        <label class="block">
+          <span class="text-xs font-bold text-muted">Тип проблемы</span>
+          <select id="reportReason" class="suite-select mt-2">
+            <option value="outdated">Данные устарели</option>
+            <option value="incorrect">Факт указан неверно</option>
+            <option value="source">Источник не подтверждает утверждение</option>
+            <option value="case">Есть свежий личный кейс</option>
+            <option value="broken">Не открывается ссылка или функция</option>
+          </select>
+        </label>
+        <label class="block">
+          <span class="text-xs font-bold text-muted">Ссылка на источник</span>
+          <input id="reportSource" class="suite-input mt-2" type="url" placeholder="https://..." />
+        </label>
+        <label class="block">
+          <span class="text-xs font-bold text-muted">Что именно нужно изменить</span>
+          <textarea id="reportNote" class="suite-textarea mt-2" required placeholder="Опишите новый факт, дату и почему текущая формулировка ошибочна"></textarea>
+        </label>
+        <button class="h-12 w-full rounded-xl bg-indigo text-sm font-semibold text-white" type="submit">Сохранить отчёт</button>
+      </form>
+    </section>
+  </div>
+
+  <!-- Fact change history -->
+  <div id="historyModal" class="fixed inset-0 z-[113] hidden items-end justify-center p-0 sm:items-center sm:p-6" role="dialog" aria-modal="true" aria-labelledby="historyModalTitle">
+    <div id="historyBackdrop" class="modal-backdrop absolute inset-0"></div>
+    <section class="relative flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-t-[26px] border border-line bg-paper shadow-modal sm:rounded-[26px]">
+      <header class="flex items-start justify-between gap-4 border-b border-line px-5 py-5 sm:px-7">
+        <div>
+          <p class="profile-kicker">История данных</p>
+          <h2 id="historyModalTitle" class="mt-2 font-display text-2xl font-extrabold">Как менялась оценка</h2>
+        </div>
+        <button id="closeHistoryButton" class="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-line" type="button" aria-label="Закрыть историю">
+          <i data-lucide="x" class="h-5 w-5"></i>
+        </button>
+      </header>
+      <div id="historyModalContent" class="min-h-0 flex-1 overflow-y-auto p-5 sm:p-7"></div>
+    </section>
+  </div>
+
+  <!-- Fullscreen country profile -->
+  <div id="countryProfileModal" class="fixed inset-0 z-[100] hidden" role="dialog" aria-modal="true" aria-labelledby="profileCountryName">
+    <div id="profileBackdrop" class="modal-backdrop absolute inset-0"></div>
+
+    <section class="profile-enter absolute inset-0 flex flex-col overflow-hidden bg-canvas sm:inset-3 sm:rounded-[28px] sm:border sm:border-line sm:shadow-2xl lg:inset-5">
+      <header class="relative z-10 shrink-0 border-b border-line bg-paper/95 backdrop-blur-xl">
+        <div class="mx-auto flex min-h-[76px] max-w-[1440px] items-center gap-3 px-4 sm:px-6 lg:px-8">
+          <div class="flex min-w-0 flex-1 items-center gap-3">
+            <span id="profileCountryFlag" class="grid h-11 w-11 shrink-0 place-items-center rounded-2xl border border-line bg-canvas text-2xl"></span>
+            <div class="min-w-0">
+              <p id="profileCountryRegion" class="truncate text-[10px] font-bold uppercase tracking-[0.16em] text-muted"></p>
+              <h2 id="profileCountryName" class="truncate font-display text-lg font-extrabold tracking-[-0.025em] sm:text-2xl"></h2>
+            </div>
+          </div>
+
+          <select id="profileCountrySelect" class="hidden h-11 max-w-[220px] rounded-xl border border-line bg-paper px-3 text-sm font-semibold outline-none transition focus:border-indigo focus:ring-4 focus:ring-indigo/10 md:block" aria-label="Сменить страну"></select>
+
+          <div class="profile-segmented hidden lg:inline-flex" aria-label="Режим профиля">
+            <button id="profileBriefModeButton" class="profile-mode-button" aria-pressed="false" type="button">Кратко</button>
+            <button id="profileDetailModeButton" class="profile-mode-button" aria-pressed="true" type="button">Подробно</button>
+          </div>
+
+          <button id="profileFollowButton" class="relative grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-line bg-paper text-muted transition hover:border-indigo/30 hover:text-indigo" type="button" aria-label="Следить за страной" title="Следить за страной">
+            <i data-lucide="bell-plus" class="h-4.5 w-4.5"></i>
+          </button>
+
+          <button id="profileShareButton" class="hidden h-11 w-11 shrink-0 place-items-center rounded-xl border border-line bg-paper text-muted transition hover:border-indigo/30 hover:text-indigo sm:grid" type="button" aria-label="Поделиться профилем" title="Поделиться">
+            <i data-lucide="share-2" class="h-4.5 w-4.5"></i>
+          </button>
+
+          <button id="profileReportButton" class="hidden h-11 w-11 shrink-0 place-items-center rounded-xl border border-line bg-paper text-muted transition hover:border-amber/40 hover:text-amber lg:grid" type="button" aria-label="Сообщить об ошибке" title="Сообщить об ошибке">
+            <i data-lucide="flag" class="h-4.5 w-4.5"></i>
+          </button>
+
+          <button id="profileCompareButton" class="compare-toggle hidden h-11 items-center gap-2 rounded-xl border border-line bg-paper px-4 text-sm font-semibold sm:inline-flex" type="button">
+            <i data-lucide="plus" class="h-4 w-4"></i>
+            <span class="hidden lg:inline">Сравнить</span>
+          </button>
+
+          <button id="closeCountryProfile" class="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-line bg-paper transition hover:border-indigo/30 hover:text-indigo" aria-label="Закрыть профиль" type="button">
+            <i data-lucide="x" class="h-5 w-5"></i>
+          </button>
+        </div>
+
+        <nav class="mx-auto flex max-w-[1440px] gap-2 overflow-x-auto px-4 pb-3 sm:px-6 lg:px-8" aria-label="Разделы профиля">
+          <button class="profile-tab shrink-0 rounded-xl border border-transparent px-4 py-2.5 text-sm font-bold text-muted transition" data-profile-tab="overview" aria-selected="true" type="button"><span class="inline-flex items-center gap-2"><i data-lucide="layout-dashboard" class="h-4 w-4"></i>Обзор</span></button>
+          <button class="profile-tab shrink-0 rounded-xl border border-transparent px-4 py-2.5 text-sm font-bold text-muted transition" data-profile-tab="map" aria-selected="false" type="button"><span class="inline-flex items-center gap-2"><i data-lucide="earth" class="h-4 w-4"></i>Карта свобод</span></button>
+          <button class="profile-tab shrink-0 rounded-xl border border-transparent px-4 py-2.5 text-sm font-bold text-muted transition" data-profile-tab="legalization" aria-selected="false" type="button"><span class="inline-flex items-center gap-2"><i data-lucide="route" class="h-4 w-4"></i>Легализация</span></button>
+          <button class="profile-tab shrink-0 rounded-xl border border-transparent px-4 py-2.5 text-sm font-bold text-muted transition" data-profile-tab="life" aria-selected="false" type="button"><span class="inline-flex items-center gap-2"><i data-lucide="landmark" class="h-4 w-4"></i>Налоги и жизнь</span></button>
+          <button class="profile-tab shrink-0 rounded-xl border border-transparent px-4 py-2.5 text-sm font-bold text-muted transition" data-profile-tab="practice" aria-selected="false" type="button"><span class="inline-flex items-center gap-2"><i data-lucide="users-round" class="h-4 w-4"></i>Практика</span></button>
+          <button class="profile-tab shrink-0 rounded-xl border border-transparent px-4 py-2.5 text-sm font-bold text-muted transition" data-profile-tab="plan" aria-selected="false" type="button"><span class="inline-flex items-center gap-2"><i data-lucide="list-checks" class="h-4 w-4"></i>Мой план</span></button>
+        </nav>
+      </header>
+
+      <div id="profileScrollArea" class="min-h-0 flex-1 overflow-y-auto">
+        <div id="profileTabContent" class="mx-auto max-w-[1440px] px-4 py-6 sm:px-6 sm:py-8 lg:px-8 lg:py-10"></div>
+      </div>
+      <div id="nextActionBar" class="next-action-shell hidden"></div>
+    </section>
+  </div>
+
+
+  <!-- Toast -->
+  <div
+    id="toast"
+    class="pointer-events-none fixed left-1/2 top-24 z-[100] hidden -translate-x-1/2 rounded-xl bg-ink px-4 py-3 text-sm font-semibold text-white shadow-2xl"
+    role="status"
+  ></div>
+
+  <script src="./assets/app.js"></script>
+</body>
+</html>

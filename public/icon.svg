@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Relocation Open Book">
+  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#3D4BD8"/><stop offset="1" stop-color="#0F9F74"/></linearGradient></defs>
+  <rect width="64" height="64" rx="16" fill="url(#g)"/>
+  <path d="M17 17.5c7-2.3 12-.8 15 2.7 3-3.5 8-5 15-2.7v28c-6.5-1.8-11.3-.5-15 3.2-3.7-3.7-8.5-5-15-3.2v-28Z" fill="none" stroke="white" stroke-width="3.2" stroke-linejoin="round"/>
+  <path d="M32 20.2v28.5" stroke="white" stroke-width="3.2"/>
+</svg>

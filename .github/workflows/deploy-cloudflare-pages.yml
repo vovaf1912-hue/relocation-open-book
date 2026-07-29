@@ -1,0 +1,28 @@
+name: Deploy primary site to Cloudflare Pages
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  deployments: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Validate JavaScript
+        run: |
+          node --check public/assets/app.js
+          node --check public/sw.js
+
+      - name: Deploy with official Cloudflare Wrangler action
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy public --project-name=relocation-open-book
+          gitHubToken: ${{ secrets.GITHUB_TOKEN }}
